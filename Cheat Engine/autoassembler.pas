@@ -2745,14 +2745,19 @@ begin
                   s1:=slist[sli];
 
                   //find s1 in the ceallocarray
-                  for j:=0 to length(disableinfo.allocs)-1 do
-                  begin
-                    if uppercase(disableinfo.allocs[j].varname)=uppercase(s1) then
+                  if (disableinfo<>nil) then
+                  begin  
+                    for j:=0 to length(disableinfo.allocs)-1 do
                     begin
-                      setlength(dealloc,length(dealloc)+1);
-                      dealloc[length(dealloc)-1]:=disableinfo.allocs[j].address;
+                      if uppercase(disableinfo.allocs[j].varname)=uppercase(s1) then
+                      begin
+                        setlength(dealloc,length(dealloc)+1);
+                        dealloc[length(dealloc)-1]:=disableinfo.allocs[j].address;
+                      end;
                     end;
                   end;
+
+
                 end;
               end;
             end;
@@ -4665,7 +4670,17 @@ begin
 
     Stripcpuspecificcode(tempstrings, strip32bitcode); //todo: change to set for other types like arm
 
+    try
     result:=autoassemble2(tempstrings,popupmessages,syntaxcheckonly,targetself, disableinfo, memrec);
+
+    except
+      on e:exception do
+      begin         
+        result := false;
+        raise exception.create(e.Message);
+      end;
+    end;
+
   finally
     tempstrings.Free;
   end;

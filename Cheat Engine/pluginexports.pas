@@ -10,7 +10,7 @@ uses {$ifdef darwin}macport,macportdefines,{$endif}
      SyncObjs,dialogs,LCLIntf,classes,autoassembler,
      CEFuncProc,NewKernelHandler,CEDebugger,KernelDebugger, plugin, math,
      debugHelper, debuggertypedefinitions, typinfo, ceguicomponents, strutils,
-     commonTypeDefs, luahandler, lua, betterControls;
+     commonTypeDefs, luahandler, lua, betterControls, globals, symbolsync;
 
 type TPluginFunc=function(parameters: pointer): pointer;
 function pluginsync(func: TPluginFunc; parameters: pointer): pointer; stdcall;
@@ -1454,11 +1454,11 @@ begin
 
   result:=nil;
   try
-    if not mainform.openprocessPrologue then exit;
+    //if not mainform.openprocessPrologue then exit;
 
-    DetachIfPossible;
+    //DetachIfPossible;
 
-    oldprocessname := copy(mainform.ProcessLabel.Caption, pos('-', mainform.ProcessLabel.Caption) + 1, length(mainform.ProcessLabel.Caption));
+    //oldprocessname := copy(mainform.ProcessLabel.Caption, pos('-', mainform.ProcessLabel.Caption) + 1, length(mainform.ProcessLabel.Caption));
     oldprocess := processID;
     oldprocesshandle := processhandle;
 
@@ -1467,8 +1467,18 @@ begin
 
     if processhandle<>0 then
     begin
-      MainForm.ProcessLabel.caption:=inttohex(ptruint(pid),8) + '-'+getProcessnameFromProcessID(ptruint(pid));
-      mainform.openProcessEpilogue(oldprocessname, oldprocess, oldprocesshandle,true);
+        if (oldprocess<>processid) and SyncSymbols and symsync_ClearSymbolListWhenOpeningADifferentProcess then
+          symhandler.DeleteAllUserdefinedSymbols;
+
+        if SyncSymbols then
+          SyncSymbolsNow(true); //get the latest symbols
+
+        symhandler.reinitialize(true);
+      //  symhandler.waitforsymbolsloaded;
+
+
+      //MainForm.ProcessLabel.caption:=inttohex(ptruint(pid),8) + '-'+getProcessnameFromProcessID(ptruint(pid));
+      //mainform.openProcessEpilogue(oldprocessname, oldprocess, oldprocesshandle,true);
     end;
 
     result:=pointer(1); //made it till here, so no exception

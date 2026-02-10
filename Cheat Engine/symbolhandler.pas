@@ -691,6 +691,7 @@ begin
       begin
         //spawn a TfrmSymboleventtakinglong form that uses a timer to check the TSymbolLoaderThreadEvent event
 
+        {
         waitingfrm:=TfrmSymbolEventTakingLong.Create(application);
         waitingfrm.slevent:=self;
 
@@ -731,7 +732,13 @@ begin
 
           waitingfrm.list:=TGetStructureListThreadEvent(Self).list;
         end;
+        }
 
+
+        ownersymhandler.symbolloaderthread.skipAddressToSymbol:=true;
+
+        break;
+        {
         waitingfrm.done:=done;
         if waitingfrm.ShowModal<>mrok then
         begin
@@ -755,6 +762,7 @@ begin
           end;
           break;
         end;
+         }
       end;
     end;
   end;
@@ -5773,7 +5781,7 @@ begin
 
               if tokens[j]=')' then
               begin
-                mr:=MainForm.addresslist.getRecordWithDescription(s);
+                mr:=nil;
                 if mr<>nil then
                 begin
 

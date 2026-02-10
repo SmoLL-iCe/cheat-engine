@@ -18,7 +18,7 @@ uses
   macport, macportdefines,coresymbolication, macexceptiondebuggerinterface,
   macCreateRemoteThread, macumm, machotkeys, macPipe,
   {$endif}
-  betterControls, controls, sysutils, Forms, LazUTF8, dialogs, SynCompletion,
+  betterControls, controls, sysutils, Forms, LazUTF8, dialogs, SynCompletion, classes,
   MainUnit, CEDebugger, NewKernelHandler, CEFuncProc, ProcessHandlerUnit,
   symbolhandler, Assemblerunit, hypermode, byteinterpreter, addressparser,
   autoassembler, ProcessWindowUnit, MainUnit2, Filehandler,
@@ -280,6 +280,48 @@ begin
   application.Scaled:=true; //put it here because the lazarus ide will just nuke it on setting change otherwise
 end;
 
+function ReadFileToString(const FilePath: string): string;
+var
+  StringList: TStringList;
+begin
+  Result := '';
+
+  if not FileExists(FilePath) then
+    raise Exception.Create('File not found: ' + FilePath);
+
+  StringList := TStringList.Create;
+  try
+    StringList.LoadFromFile(FilePath);
+    Result := StringList.Text;
+  finally
+    StringList.Free;
+  end;
+end;
+
+procedure ExecuteLuaScript;
+var
+  FilePath: string;
+  LuaContent: string;
+begin
+  FilePath := 'A:\CODE\VsTemp\cheat-engine\test.lua';
+
+  try
+    // Using the function
+    LuaContent := ReadFileToString(FilePath);
+
+    // Or with specific encoding
+    // LuaContent := ReadFileToString(FilePath, TEncoding.UTF8);
+
+    // Execute the Lua script
+    if LuaContent <> '' then
+      LUA_DoScript(LuaContent);
+
+  except
+    on E: Exception do
+      ShowMessage('Error loading file: ' + E.Message);
+  end;
+end;
+
 var
   i: integer;
 
@@ -303,7 +345,7 @@ begin
   registerDarkModeHintHandler;
   {$endif}
 
-
+  {
   overridefont:=nil;
   noautorun:=false;
 
@@ -388,11 +430,11 @@ begin
     if uppercase(ParamStr(i))='NOAUTORUN' then  //don't load any extentions yet
       noautorun:=true;
   end;
-
+ }
 
 
   symhandlerInitialize;
-
+  {
   Application.ShowMainForm:=false;
   Application.CreateForm(TMainForm, MainForm);
   Application.CreateForm(TMemoryBrowser, MemoryBrowser);
@@ -408,14 +450,21 @@ begin
   {$ifdef darwin}
   macPortFixRegPath;
   {$endif}
+  }
 
-  InitializeLuaScripts(noautorun);
 
-  handleparameters;
+  pluginhandler := TPluginhandler.Create;
+  InitializeLuaScripts( true );
+
+  ExecuteLuaScript();
+
+  LUA_DoScript('print("end")');
+
+  //handleparameters;
 
   OutputDebugString('Starting CE');
 
 
-  Application.Run;
+  //Application.Run;
 end.
 

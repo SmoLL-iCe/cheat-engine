@@ -756,6 +756,7 @@ var f: string;
   mainformwasset: boolean=true;
   addresslistwasset: boolean=false;
 begin
+  {
   lua_getglobal(LuaVM,'MainForm');
   if lua_isnil(LuaVM,-1) then
   begin
@@ -771,12 +772,14 @@ begin
     addresslistwasset:=false;
   end;
   lua_pop(LuaVM,1);
-
+  }
 
   f:='main.lua';
   {$ifdef darwin}
   f:=extractfiledir(extractfiledir(Application.ExeName))+'/Lua/main.lua';
   {$endif}
+
+  {
   if not FileExists(f) then //perhaps in the cedir
   begin
     f:=CheatEngineDir+'main.lua';
@@ -795,8 +798,7 @@ begin
 
   //file exists
 
-
-  try
+    {  try
     if lua_dofile(luavm, pchar(f))<>0 then
     begin
       i:=lua_gettop(luavm);
@@ -816,8 +818,11 @@ begin
   finally
     lua_pop(LuaVM, lua_gettop(luavm)); //reset stack
   end;
+   }
+
 
   //autorun folder
+  {
   if noautorun=false then
   begin
     loadLuaScriptsFromPath(autorunpath, mainformwasset, addresslistwasset);
@@ -854,6 +859,7 @@ begin
       end;
     end;
   end;
+  }
 
   lua_settop(LuaVM,0);
 end;
@@ -1499,6 +1505,9 @@ var
   l: tstringlist;
   i: integer;
 begin
+
+messageboxa(0, pchar(param), 'LuA', 0 );
+{
   if application.Terminated then exit;
   usesluaengineform:=false;
 
@@ -1523,7 +1532,7 @@ begin
 
   if usesluaengineform then
     printoutput:=nil;
-
+            }
   result:=nil;
 end;
 
